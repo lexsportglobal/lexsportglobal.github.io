@@ -382,62 +382,32 @@
                 displayPlayers(filtered);
             };
 
-            window.showDetailsByName = function(name) {
-    const player = allPlayers.find(p => p.full_name === name);
-    if (!player) return;
+           window.showDetailsByName = function(name) {
+                const player = allPlayers.find(p => p.full_name === name);
+                if(!player) return;
+                const details = document.getElementById("modalDetails");
+                details.innerHTML = `
+                    <h2 style="color:#D4AF37; text-transform:uppercase; margin-bottom:10px;">${player.full_name}</h2>
+                    <p style="color:#888;">${player.position} | ${player.nationality}</p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:20px; border-top:1px solid #333; padding-top:15px;">
+                        <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Pied fort</label>${player.preferred_foot || 'N/A'}</div>
+                        <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Valeur estimée</label>${player.market_value || 'N/A'}</div>
+                        <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Taille</label>${player.height || 'N/A'}</div>
+                        <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Fin de contrat</label>${player.contract_end || 'N/A'}</div>
+                    </div>
+                    <div style="margin-top:25px; padding:15px; background:#222; border-left:4px solid #D4AF37; font-style:italic;">
+                        <span style="display:block; font-weight:bold; color:#D4AF37; font-style:normal; margin-bottom:5px;">RAPPORT D'ANALYSE :</span>
+                        "${player.scout_comment || 'Analyse en cours...'}"
+                    </div>`;
+                document.getElementById("playerModal").style.display = "block";
+            };
 
-    const details = document.getElementById("modalDetails");
+            const modal = document.getElementById("playerModal");
+            document.querySelector(".close-modal").onclick = () => modal.style.display = "none";
+            window.onclick = (e) => { if(e.target == modal) modal.style.display = "none"; };
 
-    const buts = (player.Buts !== undefined && player.Buts !== null) ? player.Buts : 0;
-    const assists = (player.Assists !== undefined && player.Assists !== null) ? player.Assists : 0;
-
-    const videoSection = player.video_url
-        ? '<div style="margin-top: 15px; text-align: center;"><a href="' + player.video_url + '" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #D4AF37; color: #000; font-weight: 700; font-size: 12px; padding: 8px 16px; border-radius: 5px; text-decoration: none; text-transform: uppercase;">Voir la vidéo du talent</a></div>'
-        : '';
-
-    details.innerHTML = `
-        <div style="font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #f1f1f1;">
-            <h2 style="color: #D4AF37; font-family: 'Montserrat', Arial, sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; margin: 0 0 4px 0; letter-spacing: 0.5px;">
-                ${player.full_name || ''}
-            </h2>
-            <p style="color: #aaa; font-size: 12px; margin: 0 0 12px 0;">
-                ${player.position || 'N/A'} | ${player.nationality || 'N/A'} • <strong style="color: #D4AF37;">${player.status || 'Amateur'}</strong>
-            </p>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 15px; border-top: 1px solid #333; padding-top: 12px;">
-                <div>
-                    <label style="color: #D4AF37; font-size: 10px; font-weight: 700; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Club actuel</label>
-                    <span>${player.club || 'N/A'}</span>
-                </div>
-                <div>
-                    <label style="color: #D4AF37; font-size: 10px; font-weight: 700; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Pied fort</label>
-                    <span>${player.preferred_foot || 'N/A'}</span>
-                </div>
-                <div>
-                    <label style="color: #D4AF37; font-size: 10px; font-weight: 700; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Taille</label>
-                    <span>${player.height ? player.height + ' cm' : 'N/A'}</span>
-                </div>
-                <div>
-                    <label style="color: #D4AF37; font-size: 10px; font-weight: 700; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Valeur estimée</label>
-                    <span>${player.market_value ? Number(player.market_value).toLocaleString('fr-FR') + ' €' : 'N/A'}</span>
-                </div>
-                <div>
-                    <label style="color: #D4AF37; font-size: 10px; font-weight: 700; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Buts / Passes D.</label>
-                    <span>${buts} Buts • ${assists} Passes</span>
-                </div>
-                <div>
-                    <label style="color: #D4AF37; font-size: 10px; font-weight: 700; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Fin de contrat</label>
-                    <span>${player.contract_end || 'N/A'}</span>
-                </div>
-            </div>
-
-            <div style="margin-top: 16px; padding: 12px; background: #222; border-left: 3px solid #D4AF37; font-size: 12px; font-style: italic; color: #ddd;">
-                <span style="display: block; font-weight: 700; color: #D4AF37; font-style: normal; font-size: 10px; text-transform: uppercase; margin-bottom: 4px;">RAPPORT D'ANALYSE :</span>
-                "${player.scout_comment || 'Analyse en cours...'}"
-            </div>
-
-            ${videoSection}
-        </div>
-    `;
-    document.getElementById("playerModal").style.display = "block";
-};
+            fetchPlayers();
+        });
+    </script>
+</body>
+</html>
