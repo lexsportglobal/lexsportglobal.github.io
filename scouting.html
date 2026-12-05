@@ -388,19 +388,17 @@
 
     const details = document.getElementById("modalDetails");
 
-    // Préparation conditionnelle du bouton vidéo s'il y a une URL
+    const buts = (player.Buts !== undefined && player.Buts !== null) ? player.Buts : 0;
+    const assists = (player.Assists !== undefined && player.Assists !== null) ? player.Assists : 0;
+
     const videoSection = player.video_url
-        ? `<div style="margin-top: 15px; text-align: center;">
-               <a href="${player.video_url}" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #D4AF37; color: #000; font-weight: 700; font-size: 12px; padding: 8px 16px; border-radius: 5px; text-decoration: none; text-transform: uppercase;">
-                   ▶ Voir la vidéo du talent
-               </a>
-           </div>`
+        ? '<div style="margin-top: 15px; text-align: center;"><a href="' + player.video_url + '" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: #D4AF37; color: #000; font-weight: 700; font-size: 12px; padding: 8px 16px; border-radius: 5px; text-decoration: none; text-transform: uppercase;">Voir la vidéo du talent</a></div>'
         : '';
 
     details.innerHTML = `
         <div style="font-family: 'Montserrat', Arial, sans-serif; font-size: 13px; line-height: 1.5; color: #f1f1f1;">
             <h2 style="color: #D4AF37; font-family: 'Montserrat', Arial, sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; margin: 0 0 4px 0; letter-spacing: 0.5px;">
-                ${player.full_name}
+                ${player.full_name || ''}
             </h2>
             <p style="color: #aaa; font-size: 12px; margin: 0 0 12px 0;">
                 ${player.position || 'N/A'} | ${player.nationality || 'N/A'} • <strong style="color: #D4AF37;">${player.status || 'Amateur'}</strong>
@@ -425,7 +423,7 @@
                 </div>
                 <div>
                     <label style="color: #D4AF37; font-size: 10px; font-weight: 700; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Buts / Passes D.</label>
-                    <span>${player.Buts ?? 0} Buts • ${player.Assists ?? 0} Passes</span>
+                    <span>${buts} Buts • ${assists} Passes</span>
                 </div>
                 <div>
                     <label style="color: #D4AF37; font-size: 10px; font-weight: 700; display: block; text-transform: uppercase; letter-spacing: 0.5px;">Fin de contrat</label>
