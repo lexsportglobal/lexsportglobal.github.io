@@ -383,47 +383,31 @@
             };
 
             window.showDetailsByName = function(name) {
-    const player = allPlayers.find(p => p.full_name === name);
-    if (!player) return;
+                const player = allPlayers.find(p => p.full_name === name);
+                if(!player) return;
+                const details = document.getElementById("modalDetails");
+                details.innerHTML = `
+                    <h2 style="color:#D4AF37; text-transform:uppercase; margin-bottom:10px;">${player.full_name}</h2>
+                    <p style="color:#888;">${player.position} | ${player.nationality}</p>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:20px; border-top:1px solid #333; padding-top:15px;">
+                        <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Pied fort</label>${player.preferred_foot || 'N/A'}</div>
+                        <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Valeur estimée</label>${player.market_value || 'N/A'}</div>
+                        <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Taille</label>${player.height || 'N/A'}</div>
+                        <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Fin de contrat</label>${player.contract_end || 'N/A'}</div>
+                    </div>
+                    <div style="margin-top:25px; padding:15px; background:#222; border-left:4px solid #D4AF37; font-style:italic;">
+                        <span style="display:block; font-weight:bold; color:#D4AF37; font-style:normal; margin-bottom:5px;">RAPPORT D'ANALYSE :</span>
+                        "${player.scout_comment || 'Analyse en cours...'}"
+                    </div>`;
+                document.getElementById("playerModal").style.display = "block";
+            };
 
-    const formatValue = (val, suffix = '') => {
-        if (val === null || val === undefined || val === '') return 'N/A';
-        return `${val}${suffix}`;
-    };
+            const modal = document.getElementById("playerModal");
+            document.querySelector(".close-modal").onclick = () => modal.style.display = "none";
+            window.onclick = (e) => { if(e.target == modal) modal.style.display = "none"; };
 
-    const formatCurrency = (val) => {
-        if (val === null || val === undefined || val === '') return 'N/A';
-        const num = Number(val);
-        return Number.isNaN(num) ? `${val} FCFA` : `${num.toLocaleString('fr-FR')} FCFA`;
-    };
-
-    const details = document.getElementById("modalDetails");
-    details.innerHTML = `
-        <h2 style="color:#D4AF37; text-transform:uppercase; margin-bottom:6px;">${formatValue(player.full_name)}</h2>
-        <p style="color:#aaa; margin-bottom:4px;">${formatValue(player.position)} | ${formatValue(player.nationality)}</p>
-        <p style="color:#D4AF37; font-size:0.9em; margin-bottom:15px;">Club : <strong style="color:#fff;">${formatValue(player.club)}</strong></p>
-
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:15px; border-top:1px solid #333; padding-top:15px;">
-            <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Pied fort</label>${formatValue(player.preferred_foot)}</div>
-            <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Valeur estimée</label>${formatCurrency(player.market_value)}</div>
-            <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Taille</label>${formatValue(player.height, player.height ? ' cm' : '')}</div>
-            <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Fin de contrat</label>${formatValue(player.contract_end)}</div>
-            <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Buts (Goals)</label>${formatValue(player.goals)}</div>
-            <div><label style="color:#D4AF37; font-size:10px; display:block; text-transform:uppercase;">Passes décisives (Assists)</label>${formatValue(player.assists)}</div>
-        </div>
-
-        ${player.video_url ? `
-            <div style="margin-top:20px;">
-                <a href="${player.video_url}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#D4AF37; color:#000; font-weight:800; padding:10px 16px; border-radius:5px; text-decoration:none; text-transform:uppercase; font-size:0.85em;">
-                    Voir la vidéo du joueur
-                </a>
-            </div>
-        ` : ''}
-
-        <div style="margin-top:25px; padding:15px; background:#222; border-left:4px solid #D4AF37; font-style:italic;">
-            <span style="display:block; font-weight:bold; color:#D4AF37; font-style:normal; margin-bottom:5px;">RAPPORT D'ANALYSE :</span>
-            "${formatValue(player.scout_comment) === 'N/A' ? 'Analyse en cours...' : player.scout_comment}"
-        </div>
-    `;
-    document.getElementById("playerModal").style.display = "block";
-};
+            fetchPlayers();
+        });
+    </script>
+</body>
+</html>
