@@ -7,14 +7,91 @@
     <link rel="stylesheet" href="assets/css/main.css" />
     <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
     <style>
-        .form-container { max-width: 600px; margin: 40px auto; background: #1a1a1a; padding: 40px; border-radius: 15px; border: 1px solid #D4AF37; }
-        .form-container h2 { color: #D4AF37; text-align: center; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 2px; }
-        label { color: #fff; font-weight: bold; margin-top: 15px; display: block; }
-        input, select, textarea { background: #222 !important; border: 1px solid #333 !important; color: #fff !important; margin-bottom: 20px; }
-        input:focus { border-color: #D4AF37 !important; }
-        .btn-submit { background: #D4AF37 !important; color: #000 !important; font-weight: 900; width: 100%; height: 50px; border: none; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
-        .btn-submit:hover { transform: scale(1.02); background: #fff !important; }
-        #success-msg { display: none; background: #28a745; color: white; padding: 15px; border-radius: 5px; text-align: center; margin-bottom: 20px; }
+        body, input, select, textarea, button, label {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.3;
+        }
+        .form-container {
+            max-width: 560px;
+            margin: 18px auto;
+            background: #1a1a1a;
+            padding: 20px 24px;
+            border-radius: 12px;
+            border: 1px solid #D4AF37;
+            font-size: 13px;
+        }
+        .form-container h2 {
+            color: #D4AF37;
+            text-align: center;
+            font-size: 1.25rem;
+            margin: 0 0 14px 0;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            line-height: 1.2;
+        }
+        label {
+            color: #fff;
+            font-weight: 600;
+            font-size: 12px;
+            margin-top: 8px;
+            margin-bottom: 3px;
+            display: block;
+        }
+        input, select, textarea {
+            background: #222 !important;
+            border: 1px solid #333 !important;
+            color: #fff !important;
+            font-size: 12.5px !important;
+            line-height: 1.3 !important;
+            padding: 6px 10px !important;
+            height: auto !important;
+            min-height: 32px;
+            margin-bottom: 8px !important;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        textarea {
+            min-height: 60px;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: #D4AF37 !important;
+        }
+        .h-captcha {
+            margin-top: 6px;
+            margin-bottom: 10px;
+            transform: scale(0.92);
+            transform-origin: left top;
+        }
+        .btn-submit {
+            background: #D4AF37 !important;
+            color: #000 !important;
+            font-weight: 900;
+            font-size: 12.5px;
+            width: 100%;
+            height: 38px;
+            line-height: 38px;
+            padding: 0 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.25s;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .btn-submit:hover {
+            background: #fff !important;
+        }
+        #success-msg {
+            display: none;
+            background: #28a745;
+            color: white;
+            font-size: 12px;
+            line-height: 1.35;
+            padding: 10px 12px;
+            border-radius: 6px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
     </style>
 </head>
 <body class="is-preload">
@@ -52,13 +129,14 @@
                             <input type="url" id="photo_url" placeholder="https://lien-vers-photo.jpg">
 
                             <label>Commentaire du Club / Scout Report initial</label>
-                            <textarea id="scout_comment" rows="4" placeholder="Points forts, statistiques..."></textarea>
+                            <textarea id="scout_comment" rows="2" placeholder="Points forts, statistiques..."></textarea>
 
                             <label>Nom du Responsable (Président ou Agent )</label>
                             <input type="text" id="submitted_by" placeholder="Votre nom complet" required>
 
                             <label>Votre Numéro WhatsApp (avec indicatif)</label>
                             <input type="text" id="contact_phone" placeholder="Ex: +229 00 00 00 00" required>
+
                             <div class="h-captcha" data-sitekey="597e5954-a0c4-41dc-bba6-43b663aae4cc"></div>
                             <button type="submit" class="btn-submit">Soumettre le profil</button>
                         </form>
@@ -75,45 +153,39 @@
         const _supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
         document.getElementById('playerForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
+            e.preventDefault();
 
-    // 1. RÉCUPÉRER LE JETON HCAPTCHA (Le badge prouvant qu'on est humain)
-    const hcaptchaResponse = document.querySelector('[name="h-captcha-response"]').value;
+            const hcaptchaResponse = document.querySelector('[name="h-captcha-response"]').value;
 
-    // 2. LE VERROU : Si la case n'est pas cochée, on arrête tout
-    if (!hcaptchaResponse) {
-        alert("Veuillez prouver que vous n'êtes pas un robot en cochant la case hCaptcha.");
-        return; 
-    }
+            if (!hcaptchaResponse) {
+                alert("Veuillez prouver que vous n'êtes pas un robot en cochant la case hCaptcha.");
+                return; 
+            }
 
-    // 3. SI C'EST BON, ON RÉCUPÈRE LES DONNÉES DU JOUEUR
-    const playerData = {
-        full_name: document.getElementById('full_name').value,
-        position: document.getElementById('position').value,
-        status: document.getElementById('status').value,
-        photo_url: document.getElementById('photo_url').value,
-        scout_comment: document.getElementById('scout_comment').value,
-        submitted_by: document.getElementById('submitted_by').value,
-        contact_phone: document.getElementById('contact_phone').value,
-        is_active: false // Reste invisible tant que tu ne valides pas dans Supabase
-    };
+            const playerData = {
+                full_name: document.getElementById('full_name').value,
+                club: document.getElementById('club').value,
+                position: document.getElementById('position').value,
+                status: document.getElementById('status').value,
+                photo_url: document.getElementById('photo_url').value,
+                scout_comment: document.getElementById('scout_comment').value,
+                submitted_by: document.getElementById('submitted_by').value,
+                contact_phone: document.getElementById('contact_phone').value,
+                is_active: false
+            };
 
-    // 4. ENVOI VERS TA TABLE SUPABASE
-    const { data, error } = await _supabase
-        .from('players')
-        .insert([playerData]);
+            const { data, error } = await _supabase
+                .from('players')
+                .insert([playerData]);
 
-    if (error) {
-        alert("Erreur lors de l'envoi : " + error.message);
-    } else {
-        alert("Profil soumis avec succès ! Il sera examiné par Lex Sport Global.");
-        document.getElementById('playerForm').reset(); // Vide le formulaire
-        hcaptcha.reset(); // Réinitialise le Captcha pour le prochain envoi
-    }
-});
+            if (error) {
+                alert("Erreur lors de l'envoi : " + error.message);
+            } else {
+                alert("Profil soumis avec succès ! Il sera examiné par Lex Sport Global.");
+                document.getElementById('playerForm').reset();
+                hcaptcha.reset();
+            }
+        });
     </script>
 </body>
-
 </html>
-
-
